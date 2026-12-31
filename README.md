@@ -30,6 +30,25 @@ gallery: [
 
 Use a direct video file (`.mp4`, `.webm`, `.ogg`, or `.mov`), not a YouTube or Vimeo page URL. Gallery tiles are currently image-based, so a video tile may not have a useful thumbnail; clicking it opens the video with controls.
 
+### Captions
+
+To caption an image or video in a project gallery, use an object with `src` and `caption` instead of a plain path string:
+
+```js
+gallery: [
+  {
+    src: "Assets/Images/home/boxcar/first-flight.jpg",
+    caption: "The first successful flight test."
+  },
+  {
+    src: "Assets/Images/home/boxcar/flight-test.mp4",
+    caption: "The Boxcar carrying its camera payload."
+  }
+]
+```
+
+The caption appears below the gallery tile and with the media in the lightbox. Plain string entries still work but have no caption. Captions currently apply to gallery items only; the main `image` and `video` fields, PDFs, and external links do not display captions.
+
 ### PDF
 
 Set `pdf` to a repository path or direct URL. The project detail page will show an **Open PDF** button:

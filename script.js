@@ -145,6 +145,16 @@ document.addEventListener("DOMContentLoaded", () => {
       || /video/i.test(trimmed);
   }
 
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      "\"": "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
+
   function normalizeProjectKey(value) {
     return String(value || "")
       .trim()
@@ -190,10 +200,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const cards = gallery
       .map((item, index) => {
         const source = typeof item === "string" ? item : item?.src || "";
-        const title = `${project.title} image ${index + 1}`;
+        const caption = typeof item === "string" ? "" : String(item?.caption || "").trim();
+        const title = caption || `${project.title} image ${index + 1}`;
+        const safeCaption = escapeHTML(caption);
         return `
-          <button class="gallery-card" type="button" data-src="${source}" data-index="${index}" aria-label="${title}">
-            <img src="${source}" alt="${title}" />
+          <button class="gallery-card" type="button" data-src="${escapeHTML(source)}" data-caption="${safeCaption}" data-index="${index}" aria-label="${escapeHTML(title)}">
+            <img src="${escapeHTML(source)}" alt="${escapeHTML(title)}" />
+            ${safeCaption ? `<span class="gallery-caption">${safeCaption}</span>` : ""}
           </button>
         `;
       })
@@ -220,6 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <button type="button" class="lightbox-arrow prev" aria-label="Previous image">&#10094;</button>
         <div class="lightbox-frame">
           <div class="lightbox-media"></div>
+          <p class="lightbox-caption" hidden></p>
         </div>
         <button type="button" class="lightbox-arrow next" aria-label="Next image">&#10095;</button>
       </div>
@@ -239,8 +253,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!mediaWrap) return;
 
     const source = activeCard?.dataset.src || "";
+    const caption = lightbox.querySelector(".lightbox-caption");
     lightbox.dataset.bankId = bank.id;
     lightbox.dataset.index = String(safeIndex);
+
+    if (caption) {
+      caption.textContent = activeCard?.dataset.caption || "";
+      caption.hidden = !caption.textContent;
+    }
 
     if (isVideoSource(source)) {
       mediaWrap.innerHTML = `<video src="${source}" controls playsinline autoplay></video>`;
