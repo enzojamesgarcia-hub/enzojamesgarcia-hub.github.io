@@ -217,11 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!gallery.length) return "";
 
-    const titleSlug = (project.title || "project")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "project";
-
+    const galleryId = getGalleryBankId(project);
     const cards = gallery
       .map((item, index) => {
         const source = getMediaSource(item);
@@ -238,7 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
 
     return `
-      <div class="gallery-bank" id="gallery-bank-${titleSlug}" data-project="${project.title}">
+      <div class="gallery-bank" id="${galleryId}" data-project="${project.title}">
         <div class="gallery-slider-header">
           <h3>Gallery</h3>
           <div class="gallery-nav">
@@ -249,6 +245,14 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="gallery-bank-track">${cards}</div>
       </div>
     `;
+  }
+
+  function getGalleryBankId(project) {
+    const titleSlug = (project.title || "project")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "project";
+    return `gallery-bank-${titleSlug}`;
   }
 
   function buildLightboxMarkup() {
@@ -403,6 +407,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const tags = (project.tags || []).map((tag) => `<span class="tag">${tag}</span>`).join("");
     const highlights = (project.highlights || []).map((item) => `<li>${item}</li>`).join("");
     const galleryMarkup = renderGallerySlider(project);
+    const galleryJumpLink = galleryMarkup
+      ? `<a class="button gallery-jump" href="#${getGalleryBankId(project)}">View gallery <span aria-hidden="true">&#8595;</span></a>`
+      : "";
 
     const pdfLink = renderMediaAction(project.pdf, "Open PDF", "button");
     const externalLink = renderMediaAction(project.link, "Open external link", "secondary-button");
@@ -412,9 +419,11 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="detail-page-header">
           <p class="eyebrow">${headingLabel}</p>
           <h1>${project.title}</h1>
+          ${galleryJumpLink}
         </div>
 
         ${primaryMedia}
+        ${galleryMarkup}
 
         <div class="detail-copy">
           <p>${project.longDescription || project.summary}</p>
@@ -427,8 +436,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
           ${highlights ? `<div class="detail-panel"><h3>Highlights</h3><ul class="feature-list">${highlights}</ul></div>` : ""}
         </div>
-
-        ${galleryMarkup ? `${galleryMarkup}` : ""}
       </article>
     `;
   }

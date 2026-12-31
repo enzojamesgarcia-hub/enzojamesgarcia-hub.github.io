@@ -474,8 +474,13 @@ textarea::placeholder {
   background: var(--card-alt);
 }
 
-.gallery-slider {
+.gallery-bank {
   margin-top: 28px;
+  scroll-margin-top: 96px;
+}
+
+.gallery-jump {
+  margin-top: 8px;
 }
 
 .gallery-slider-header {
