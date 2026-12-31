@@ -32,12 +32,28 @@ Use a direct video file (`.mp4`, `.webm`, `.ogg`, or `.mov`), not a YouTube or V
 
 ### Captions
 
-To caption an image or video in a project gallery, use an object with `src` and `caption` instead of a plain path string:
+For any project media field, use an object with `src` and `caption` instead of a plain path string:
 
 ```js
+image: {
+  src: "Assets/Images/home/boxcar/first-flight.jpg",
+  caption: "The first successful flight test."
+},
+video: {
+  src: "Assets/Images/home/boxcar/flight-test.mp4",
+  caption: "The Boxcar carrying its camera payload."
+},
+pdf: {
+  src: "Assets/pdfs/boxcar-design-report.pdf",
+  caption: "Design report for the Boxcar."
+},
+link: {
+  src: "https://example.com/flight-data",
+  caption: "Flight data and test results."
+},
 gallery: [
   {
-    src: "Assets/Images/home/boxcar/first-flight.jpg",
+    src: "Assets/Images/home/boxcar/wing-detail.jpeg",
     caption: "The first successful flight test."
   },
   {
@@ -47,7 +63,7 @@ gallery: [
 ]
 ```
 
-The caption appears below the gallery tile and with the media in the lightbox. Plain string entries still work but have no caption. Captions currently apply to gallery items only; the main `image` and `video` fields, PDFs, and external links do not display captions.
+Captions display below main images/videos, below PDF and external-link buttons, and below gallery tiles and their lightbox media. Existing string paths and URLs remain supported without captions; convert any field to the `{ src, caption }` form to add one.
 
 ### PDF
 

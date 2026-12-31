@@ -46,26 +46,52 @@ document.addEventListener("DOMContentLoaded", () => {
     if (project.id) {
       return `project.html?id=${encodeURIComponent(project.id)}`;
     }
-    return project.link || "#";
+    return getMediaSource(project.link) || "#";
+  }
+
+  function getMediaSource(media) {
+    if (typeof media === "string") return media.trim();
+    return typeof media?.src === "string" ? media.src.trim() : "";
+  }
+
+  function getMediaCaption(media) {
+    if (!media || typeof media !== "object") return "";
+    return String(media.caption || "").trim();
+  }
+
+  function renderMediaCaption(caption) {
+    return caption ? `<p class="media-caption">${escapeHTML(caption)}</p>` : "";
+  }
+
+  function renderMediaAction(media, label, buttonClass) {
+    const source = getMediaSource(media);
+    if (!source) return "";
+
+    return `
+      <div class="media-action">
+        <a class="${buttonClass}" href="${escapeHTML(source)}" target="_blank" rel="noreferrer">${label}</a>
+        ${renderMediaCaption(getMediaCaption(media))}
+      </div>
+    `;
   }
 
   function createProjectCard(project) {
     if (!project) return "";
 
-    const media = project.image
-      ? `<div class="project-media"><img src="${project.image}" alt="${project.title}" /></div>`
+    const imageSource = getMediaSource(project.image);
+    const imageCaption = getMediaCaption(project.image);
+    const media = imageSource
+      ? `<div class="project-media"><img src="${escapeHTML(imageSource)}" alt="${escapeHTML(imageCaption || project.title)}" />${renderMediaCaption(imageCaption)}</div>`
       : "";
 
     const tags = (project.tags || []).map((tag) => `<span class="tag">${tag}</span>`).join("");
 
-    const pdfButton = project.pdf
-      ? `<a class="secondary-button" href="${project.pdf}" target="_blank" rel="noreferrer">View PDF</a>`
-      : "";
+    const pdfButton = renderMediaAction(project.pdf, "View PDF", "secondary-button");
 
     const detailLink = buildProjectLink(project);
     const primaryButton = project.id
       ? `<a class="button" href="${detailLink}">More info</a>`
-      : `<a class="button" href="${project.link || "#"}" target="_blank" rel="noreferrer">Open</a>`;
+      : renderMediaAction(project.link, "Open", "button");
 
     return `
       <article class="project-card">
@@ -186,8 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderGallerySlider(project) {
     const gallery = (project.gallery || []).filter((item) => {
-      const source = typeof item === "string" ? item : item?.src || "";
-      return !!source && source.trim();
+      return !!getMediaSource(item);
     });
 
     if (!gallery.length) return "";
@@ -199,8 +224,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const cards = gallery
       .map((item, index) => {
-        const source = typeof item === "string" ? item : item?.src || "";
-        const caption = typeof item === "string" ? "" : String(item?.caption || "").trim();
+        const source = getMediaSource(item);
+        const caption = getMediaCaption(item);
         const title = caption || `${project.title} image ${index + 1}`;
         const safeCaption = escapeHTML(caption);
         return `
@@ -253,6 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!mediaWrap) return;
 
     const source = activeCard?.dataset.src || "";
+    const itemCaption = activeCard?.dataset.caption || "";
     const caption = lightbox.querySelector(".lightbox-caption");
     lightbox.dataset.bankId = bank.id;
     lightbox.dataset.index = String(safeIndex);
@@ -263,9 +289,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (isVideoSource(source)) {
-      mediaWrap.innerHTML = `<video src="${source}" controls playsinline autoplay></video>`;
+      mediaWrap.innerHTML = `<video src="${escapeHTML(source)}" controls playsinline autoplay aria-label="${escapeHTML(itemCaption || `${bank.dataset.project || "Project"} video`)}"></video>`;
     } else {
-      mediaWrap.innerHTML = `<img src="${source}" alt="${bank.dataset.project || "Project image"}" />`;
+      mediaWrap.innerHTML = `<img src="${escapeHTML(source)}" alt="${escapeHTML(itemCaption || bank.dataset.project || "Project image")}" />`;
     }
 
     lightbox.classList.add("open");
@@ -364,22 +390,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function buildProjectDetailMarkup(project, headingLabel = "Project detail") {
-    const primaryMedia = project.video
-      ? `<div class="project-detail-media"><video src="${project.video}" controls playsinline aria-label="${project.title} video"></video></div>`
-      : project.image
-        ? `<div class="project-detail-media"><img src="${project.image}" alt="${project.title}" /></div>`
+    const videoSource = getMediaSource(project.video);
+    const imageSource = getMediaSource(project.image);
+    const primarySource = videoSource || imageSource;
+    const primaryCaption = getMediaCaption(videoSource ? project.video : project.image);
+    const primaryMedia = videoSource
+      ? `<div class="project-detail-media"><video src="${escapeHTML(videoSource)}" controls playsinline aria-label="${escapeHTML(primaryCaption || `${project.title} video`)}"></video>${renderMediaCaption(primaryCaption)}</div>`
+      : imageSource
+        ? `<div class="project-detail-media"><img src="${escapeHTML(primarySource)}" alt="${escapeHTML(primaryCaption || project.title)}" />${renderMediaCaption(primaryCaption)}</div>`
         : "";
 
     const tags = (project.tags || []).map((tag) => `<span class="tag">${tag}</span>`).join("");
     const highlights = (project.highlights || []).map((item) => `<li>${item}</li>`).join("");
     const galleryMarkup = renderGallerySlider(project);
 
-    const pdfLink = project.pdf
-      ? `<a class="button" href="${project.pdf}" target="_blank" rel="noreferrer">Open PDF</a>`
-      : "";
-    const externalLink = project.link
-      ? `<a class="secondary-button" href="${project.link}" target="_blank" rel="noreferrer">Open external link</a>`
-      : "";
+    const pdfLink = renderMediaAction(project.pdf, "Open PDF", "button");
+    const externalLink = renderMediaAction(project.link, "Open external link", "secondary-button");
 
     return `
       <article class="detail-page-card">
