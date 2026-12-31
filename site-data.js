@@ -42,7 +42,10 @@ const FALLBACK_CONTENT = {
       ],
       gallery: [
         "Assets/Images/home/artemis-ii-1.jpg",
-        "Assets/Images/home/Me.jpg",
+        {
+          src: "Assets/Images/home/Me.jpg",
+          caption: "Me. lol."
+        },
         "Assets/Images/home/artemis-ii-2.jpg",
         "Assets/Images/home/artemis-ii-4.jpg",
         "Assets/Images/home/artemis-ii-6.jpg",
